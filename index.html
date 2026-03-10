@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Irene — Milk & Butter Cat Café Dash</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #4f4047;
+      background:
+        radial-gradient(circle at top left, #ffe7f2 0%, transparent 24%),
+        radial-gradient(circle at top right, #fff1f8 0%, transparent 20%),
+        linear-gradient(to bottom, #fff4fa 0%, #fffafc 55%, #ffffff 100%);
+      padding: 28px 16px 56px;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #ffe2ef;
+      color: #c55c8e;
+      font-size: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 10px rgba(197, 92, 142, 0.12);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 40px;
+      color: #5b424d;
+      letter-spacing: -0.4px;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.72;
+      color: #715c65;
+      font-size: 16px;
+    }
+
+    .card {
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #ffe5f0;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.07);
+    }
+
+    .player-picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .picker-btn {
+      border: 1px solid #ffd6e7;
+      border-radius: 14px;
+      padding: 10px 14px;
+      background: #fff7fb;
+      color: #714f5f;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.15s ease;
+    }
+
+    .picker-btn.active {
+      background: linear-gradient(to right, #ff9dc6, #ff82b3);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 8px 16px rgba(255, 130, 179, 0.2);
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, #fff9fc, #fff1f7);
+      border: 1px solid #ffd6e8;
+      font-size: 14px;
+      color: #694f59;
+    }
+
+    button.main-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      background: linear-gradient(to right, #ff9dc6, #ff82b3);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 8px 16px rgba(255, 130, 179, 0.2);
+      transition: transform 0.15s ease;
+    }
+
+    button.main-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #765f68;
+    }
+
+    .game-wrap {
+      padding: 14px;
+      border-radius: 22px;
+      border: 2px dashed #ffd4e6;
+      background: linear-gradient(to bottom, #fffdfd, #fff4f9);
+    }
+
+    #gameArea {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      height: 520px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 16%, rgba(255,255,255,0.95) 0%, transparent 18%),
+        radial-gradient(circle at 82% 12%, rgba(255,255,255,0.9) 0%, transparent 14%),
+        linear-gradient(to bottom, #fffdfd 0%, #fff7fb 48%, #ffeff7 80%, #ffe5f0 100%);
+      cursor: none;
+    }
+
+    .floaty,
+    .decor {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .floaty { opacity: 0.8; }
+    .decor { opacity: 0.58; }
+
+    .menu-board {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 2;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid #ffdceb;
+      color: #7a606a;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+    }
+
+    .menu-board strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #5d4650;
+    }
+
+    .shelf {
+      position: absolute;
+      right: 22px;
+      top: 26px;
+      z-index: 2;
+      width: 160px;
+      height: 92px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid #ffdceb;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+    }
+
+    .shelf::before {
+      content: "🧁   🍓   🍪";
+      position: absolute;
+      top: 20px;
+      left: 18px;
+      font-size: 22px;
+    }
+
+    .shelf::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 24px;
+      height: 4px;
+      border-radius: 999px;
+      background: #ffd3e5;
+    }
+
+    .counter-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 108px;
+      background: linear-gradient(to bottom, #ffdce9, #ffcfe1);
+      border-top: 3px solid #ffbfd7;
+      z-index: 1;
+    }
+
+    .counter-top::after {
+      content: "✦ Cat Café Counter ✦";
+      position: absolute;
+      left: 50%;
+      top: 38px;
+      transform: translateX(-50%);
+      font-size: 18px;
+      color: rgba(121, 87, 101, 0.55);
+      letter-spacing: 1px;
+    }
+
+    .item {
+      position: absolute;
+      font-size: 34px;
+      z-index: 3;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.07));
+    }
+
+    .player {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      font-size: 66px;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08));
+      white-space: nowrap;
+    }
+
+    .player-shadow {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      width: 112px;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(110, 81, 94, 0.14);
+      transform: translateX(-50%);
+      filter: blur(2px);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .label {
+      position: absolute;
+      bottom: 102px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #ffd7e8;
+      color: #7c5d68;
+      font-size: 13px;
+      pointer-events: none;
+      user-select: none;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+    }
+
+    .sparkle,
+    .combo-pop {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      user-select: none;
+      animation: floatUp 0.75s ease forwards;
+    }
+
+    .sparkle {
+      font-size: 20px;
+    }
+
+    .combo-pop {
+      font-size: 16px;
+      font-weight: bold;
+      color: #d75792;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-34px) scale(1.25);
+      }
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: rgba(255, 247, 251, 0.82);
+    }
+
+    .overlay-box {
+      max-width: 560px;
+      padding: 30px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.96);
+      border: 2px solid #ffe1ee;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.08);
+    }
+
+    .overlay-box h2 {
+      margin-top: 0;
+      color: #5c434f;
+      font-size: 30px;
+    }
+
+    .overlay-box p {
+      line-height: 1.75;
+      color: #6f5b64;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 24px;
+      color: #563f49;
+    }
+
+    .text-block p {
+      margin: 0 0 14px;
+      line-height: 1.82;
+      color: #473d41;
+    }
+
+    .refs {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.9;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 14px;
+      color: #8f7480;
+      font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+      h1 { font-size: 31px; }
+      #gameArea { height: 430px; }
+      .player { font-size: 54px; }
+      .menu-board, .shelf { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <div class="tag">Assignment 2 • JavaScript Proof-of-Concept</div>
+      <h1>Milk & Butter Cat Café Dash</h1>
+      <p class="subtitle">
+        A playful browser game built with JavaScript where the player guides one or two cats across a pastel café counter to catch treats, avoid bad items, and build the highest score possible before time runs out.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="player-picker">
+        <button class="picker-btn active" data-skin="both">Milk & Butter 🐱🐱</button>
+        <button class="picker-btn" data-skin="milk">Milk 🐱</button>
+        <button class="picker-btn" data-skin="butter">Butter 🐱</button>
+      </div>
+
+      <div class="hud">
+        <div class="stats">
+          <div class="pill">🍰 Score: <span id="score">0</span></div>
+          <div class="pill">⏱ Time: <span id="time">30</span>s</div>
+          <div class="pill">♡ Lives: <span id="lives">3</span></div>
+          <div class="pill">✨ Combo: <span id="combo">0</span></div>
+          <div class="pill">🏆 High Score: <span id="highScore">0</span></div>
+        </div>
+
+        <button id="startBtn" class="main-btn">Start / Restart Game</button>
+      </div>
+
+      <div class="legend">
+        <div>Good treats: 🐟 🍓 🧁 🍪 🍤</div>
+        <div>Bad items: 🌶️ 🍋</div>
+        <div>Catch 5 in a row for a bonus</div>
+      </div>
+
+      <div class="game-wrap">
+        <div id="gameArea">
+          <div class="menu-board">
+            <strong>Café Specials</strong>
+            Good treats = points<br>
+            Bad items = lose a life<br>
+            Combo every 5 catches = bonus
+          </div>
+
+          <div class="shelf"></div>
+
+          <div class="floaty" style="top:26px; left:30px; font-size:46px;">☁️</div>
+          <div class="floaty" style="top:62px; right:58px; font-size:38px;">☁️</div>
+          <div class="floaty" style="top:108px; left:220px; font-size:28px;">☁️</div>
+
+          <div class="decor" style="top:44px; left:340px; font-size:18px;">💗</div>
+          <div class="decor" style="top:94px; right:224px; font-size:18px;">💖</div>
+          <div class="decor" style="top:72px; left:540px; font-size:16px;">⭐</div>
+          <div class="decor" style="top:124px; right:118px; font-size:16px;">✨</div>
+          <div class="decor" style="top:156px; left:96px; font-size:18px;">🎀</div>
+          <div class="decor" style="top:132px; right:308px; font-size:18px;">🎀</div>
+
+          <div id="playerLabel" class="label">Milk & Butter</div>
+          <div id="playerShadow" class="player-shadow"></div>
+          <div id="player" class="player">🐱🐱</div>
+
+          <div class="counter-top"></div>
+
+          <div id="overlay" class="overlay">
+            <div class="overlay-box">
+              <h2>Welcome to the Cat Café</h2>
+              <p>
+                Move your mouse left and right inside the game area to guide your cat across the counter. Catch good treats, avoid bad items, and build a combo before time runs out.
+              </p>
+              <button id="overlayBtn" class="main-btn">Play Game</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">Inspired by Irene’s cats, Milk and Butter.</div>
+    </div>
+
+    <div class="card text-block">
+      <h2 class="section-title">Design Rationale</h2>
+      <p>
+        This proof-of-concept explores how a browser-based game can function as both a technical system and a designed interactive experience within a single webpage. I chose to develop the project using JavaScript and dynamic DOM manipulation because this approach keeps the interaction logic visible and understandable while still allowing the interface to feel responsive and engaging. Rather than relying on a larger game engine, the implementation focuses on core web technologies to demonstrate how event handling, timers, collision logic, score tracking, and real-time interface updates can work together in a lightweight format.
+      </p>
+      <p>
+        The catch-and-avoid mechanic was selected intentionally because it creates a more layered interaction than a simple click-based prototype. By combining positive and negative items, the game introduces reward, penalty, and decision-making within a short play session. This structure also supports multiple feedback systems at once, including score progression, life management, combo tracking, and end-state conditions. As a result, the proof-of-concept demonstrates not only basic interactivity, but also how JavaScript can coordinate several changing states in real time while maintaining a clear user experience.
+      </p>
+      <p>
+        From a design perspective, the project was inspired by my cats, Milk and Butter, which helped shape the concept into a playful cat café theme. This direction made it possible to create a more personal and memorable interaction while still prioritizing clarity and usability. The visual choices were intended to balance softness, charm, and readability so that the interface would feel inviting without becoming visually confusing. In this sense, the project reflects a design approach that considers emotional tone and functional interaction together rather than treating them as separate concerns.
+      </p>
+      <p>
+        Beyond this proof-of-concept, the same structure could be expanded into a more advanced browser-based experience through additional levels, adaptive difficulty, sound design, collectible systems, or more refined animation behaviour. More broadly, the interaction patterns demonstrated here, such as real-time feedback, user-controlled movement, and dynamic content generation, are also relevant to educational mini-games, interactive storytelling, and other web experiences where engagement and responsiveness are central to the design outcome.
+      </p>
+    </div>
+
+    <div class="card text-block">
+      <h2 class="section-title">References</h2>
+      <ul class="refs">
+        <li>MDN Web Docs. “Introduction to the DOM.”</li>
+        <li>MDN Web Docs. “addEventListener() method.”</li>
+        <li>MDN Web Docs. “setInterval() and clearInterval().”</li>
+        <li>MDN Web Docs. “requestAnimationFrame().”</li>
+        <li>W3Schools. JavaScript HTML DOM tutorials.</li>
+        <li>General inspiration from introductory JavaScript browser game tutorials focused on event handling, collision logic, and dynamic elements.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const gameArea = document.getElementById("gameArea");
+    const player = document.getElementById("player");
+    const playerShadow = document.getElementById("playerShadow");
+    const playerLabel = document.getElementById("playerLabel");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const livesEl = document.getElementById("lives");
+    const comboEl = document.getElementById("combo");
+    const highScoreEl = document.getElementById("highScore");
+    const startBtn = document.getElementById("startBtn");
+    const overlay = document.getElementById("overlay");
+    const overlayBtn = document.getElementById("overlayBtn");
+    const pickerButtons = document.querySelectorAll(".picker-btn");
+
+    let score = 0;
+    let timeLeft = 30;
+    let lives = 3;
+    let combo = 0;
+    let highScore = 0;
+
+    let gameRunning = false;
+    let spawnInterval = null;
+    let timerInterval = null;
+    let animationFrame = null;
+    let items = [];
+    let playerX = 0;
+    let selectedSkin = "both";
+
+    const goodItems = ["🐟", "🍓", "🧁", "🍪", "🍤"];
+    const badItems = ["🌶️", "🍋"];
+
+    function updatePlayerSkin() {
+      if (selectedSkin === "both") {
+        player.textContent = "🐱🐱";
+        playerLabel.textContent = "Milk & Butter";
+      } else if (selectedSkin === "milk") {
+        player.textContent = "🐱";
+        playerLabel.textContent = "Milk";
+      } else {
+        player.textContent = "🐱";
+        playerLabel.textContent = "Butter";
+      }
+    }
+
+    pickerButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pickerButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedSkin = btn.dataset.skin;
+        updatePlayerSkin();
+      });
+    });
+
+    function resetStats() {
+      score = 0;
+      timeLeft = 30;
+      lives = 3;
+      combo = 0;
+
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      livesEl.textContent = lives;
+      comboEl.textContent = combo;
+    }
+
+    function clearItems() {
+      items.forEach((item) => item.el.remove());
+      items = [];
+    }
+
+    function createSparkle(x, y, good = true) {
+      const sparkle = document.createElement("div");
+      sparkle.className = "sparkle";
+      sparkle.textContent = good
+        ? ["✨", "💖", "⭐", "💗"][Math.floor(Math.random() * 4)]
+        : ["💥", "⚠️", "😵"][Math.floor(Math.random() * 3)];
+      sparkle.style.left = `${x}px`;
+      sparkle.style.top = `${y}px`;
+      gameArea.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 700);
+    }
+
+    function createComboPop(x, y) {
+      const pop = document.createElement("div");
+      pop.className = "combo-pop";
+      pop.textContent = "Combo Bonus +2";
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      gameArea.appendChild(pop);
+      setTimeout(() => pop.remove(), 800);
+    }
+
+    function createItem() {
+      if (!gameRunning) return;
+
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const isBad = Math.random() < 0.22;
+      item.textContent = isBad
+        ? badItems[Math.floor(Math.random() * badItems.length)]
+        : goodItems[Math.floor(Math.random() * goodItems.length)];
+
+      const areaWidth = gameArea.clientWidth;
+      const x = Math.random() * (areaWidth - 40);
+      const speed = 2 + Math.random() * 1.8;
+
+      item.style.left = `${x}px`;
+      item.style.top = `-20px`;
+
+      gameArea.appendChild(item);
+
+      items.push({
+        el: item,
+        x: x,
+        y: -20,
+        speed: speed,
+        bad: isBad
+      });
+    }
+
+    function catchGood(item, index) {
+      item.el.remove();
+      items.splice(index, 1);
+
+      score += 1;
+      combo += 1;
+
+      if (combo > 0 && combo % 5 === 0) {
+        score += 2;
+        createComboPop(item.x, item.y);
+      }
+
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+      createSparkle(item.x, item.y, true);
+    }
+
+    function catchBad(item, index) {
+      item.el.remove();
+      items.splice(index, 1);
+
+      lives -= 1;
+      combo = 0;
+
+      livesEl.textContent = lives;
+      comboEl.textContent = combo;
+      createSparkle(item.x, item.y, false);
+
+      if (lives <= 0) {
+        endGame("No lives left!");
+      }
+    }
+
+    function animate() {
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        item.y += item.speed;
+        item.el.style.top = `${item.y}px`;
+
+        const itemCenterX = item.x + 16;
+        const itemBottomY = item.y + 34;
+
+        const playerWidth = selectedSkin === "both" ? 96 : 60;
+        const playerLeft = playerX;
+        const playerRight = playerX + playerWidth;
+        const playerTop = gameArea.clientHeight - 108;
+
+        const caught =
+          itemCenterX > playerLeft &&
+          itemCenterX < playerRight &&
+          itemBottomY > playerTop;
+
+        if (caught) {
+          if (item.bad) {
+            catchBad(item, i);
+          } else {
+            catchGood(item, i);
+          }
+          continue;
+        }
+
+        if (item.y > gameArea.clientHeight + 20) {
+          item.el.remove();
+          items.splice(i, 1);
+        }
+      }
+
+      if (gameRunning) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    }
+
+    function restoreOverlay() {
+      overlay.innerHTML = `
+        <div class="overlay-box">
+          <h2>Welcome to the Cat Café</h2>
+          <p>
+            Move your mouse left and right inside the game area to guide your cat across the counter. Catch good treats, avoid bad items, and build a combo before time runs out.
+          </p>
+          <button id="overlayBtn" class="main-btn">Play Game</button>
+        </div>
+      `;
+      document.getElementById("overlayBtn").addEventListener("click", startGame);
+    }
+
+    function startGame() {
+      clearInterval(spawnInterval);
+      clearInterval(timerInterval);
+      cancelAnimationFrame(animationFrame);
+
+      clearItems();
+      resetStats();
+
+      gameRunning = true;
+      overlay.style.display = "none";
+
+      spawnInterval = setInterval(createItem, 650);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endGame("Time's up!");
+        }
+      }, 1000);
+
+      animate();
+    }
+
+    function endGame(message) {
+      gameRunning = false;
+      clearInterval(spawnInterval);
+      clearInterval(timerInterval);
+      cancelAnimationFrame(animationFrame);
+
+      if (score > highScore) {
+        highScore = score;
+        highScoreEl.textContent = highScore;
+      }
+
+      clearItems();
+
+      overlay.innerHTML = `
+        <div class="overlay-box">
+          <h2>${message}</h2>
+          <p>Your final score was <strong>${score}</strong>.</p>
+          <p>Milk and Butter are ready for another café round.</p>
+          <button id="playAgainBtn" class="main-btn">Play Again</button>
+        </div>
+      `;
+      overlay.style.display = "flex";
+
+      document.getElementById("playAgainBtn").addEventListener("click", () => {
+        restoreOverlay();
+      });
+    }
+
+    gameArea.addEventListener("mousemove", (e) => {
+      const rect = gameArea.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const playerWidth = selectedSkin === "both" ? 96 : 60;
+      const maxX = gameArea.clientWidth - playerWidth;
+
+      playerX = Math.min(Math.max(mouseX - playerWidth / 2, 0), maxX);
+
+      player.style.left = `${playerX}px`;
+      player.style.transform = "none";
+
+      playerShadow.style.left = `${playerX + playerWidth / 2}px`;
+      playerLabel.style.left = `${playerX + playerWidth / 2}px`;
+    });
+
+    startBtn.addEventListener("click", startGame);
+    overlayBtn.addEventListener("click", startGame);
+
+    updatePlayerSkin();
+    highScoreEl.textContent = highScore;
+  </script>
+</body>
+</html>
